@@ -393,6 +393,26 @@
     font-size:12px;
     border-top:1px solid var(--line);
   }
+  .footer-socials{
+    display:flex;
+    justify-content:center;
+    gap:14px;
+    margin-bottom:18px;
+  }
+  .footer-socials:empty{display:none;}
+  footer a.social-link{
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    border:2px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:var(--muted);
+    background:var(--panel);
+  }
+  footer a.social-link svg{width:18px;height:18px;}
+  footer a.social-link:hover{color:var(--accent);border-color:var(--accent);}
   footer a{
     color:inherit;
     text-decoration:none;
@@ -617,7 +637,7 @@
     <p class="empty">Loading projects…</p>
   </div>
 </main>
-<footer id="site-footer">STEVE SCHUBERT · <a href="mailto:steve@strangemachinelabs.com">STEVE@STRANGEMACHINELABS.COM</a></footer>
+<footer><div class="footer-socials" id="footer-socials"></div><div id="site-footer">STEVE SCHUBERT · <a href="mailto:steve@strangemachinelabs.com">STEVE@STRANGEMACHINELABS.COM</a></div></footer>
 
 <div class="modal-backdrop" id="modal-backdrop">
   <div class="modal-box">
@@ -668,6 +688,44 @@
   const phoneIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>`;
   const globeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 6 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-6-3.8-9s1.3-6.3 3.8-9z"/></svg>`;
 
+  // Social icons. Which ones show is driven by profile.json "socials"
+  // (Contact info > Social links in /admin/): a platform appears only when
+  // "Show icon" is checked AND it has an https URL.
+  const socialPlatforms = {
+    instagram: { label: 'Instagram', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor"/></svg>` },
+    facebook:  { label: 'Facebook',  icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 21v-7.5h2.6l.4-3h-3V8.6c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.9 1.4-3.9 4v2.2H7.8v3h2.6V21h3.1z"/></svg>` },
+    youtube:   { label: 'YouTube',   icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.2v5.6l4.8-2.8z" fill="currentColor"/></svg>` },
+    tiktok:    { label: 'TikTok',    icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.6 3h-3.1v12.2a2.7 2.7 0 1 1-2.7-2.7c.3 0 .5 0 .8.1V9.4a5.8 5.8 0 1 0 5 5.8V9a7.4 7.4 0 0 0 4.4 1.4V7.3A4.4 4.4 0 0 1 16.6 3z"/></svg>` },
+    twitter:   { label: 'X',         icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.8 3h3.1l-6.8 7.7L22 21h-6.2l-4.9-6.4L5.3 21H2.2l7.2-8.3L1.8 3h6.4l4.4 5.8L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>` },
+    linkedin:  { label: 'LinkedIn',  icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 3a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM3 8.5h3V21H3V8.5zm5.5 0h2.9v1.7c.4-.8 1.4-1.9 3.4-1.9 3 0 3.7 2 3.7 4.6V21h-3v-7.3c0-1.3-.1-2.6-1.8-2.6s-2.1 1.3-2.1 2.6V21h-3V8.5z"/></svg>` },
+  };
+  function activeSocials(profile){
+    const s = profile.socials || {};
+    return Object.keys(socialPlatforms)
+      .filter(k => s[k] && s[k].enabled && /^https:\/\/[^\s"'<>]+$/.test(s[k].url || ''))
+      .map(k => ({ key: k, url: s[k].url, ...socialPlatforms[k] }));
+  }
+  function renderSocials(profile){
+    const list = activeSocials(profile);
+    document.getElementById('footer-socials').innerHTML = list.map(p =>
+      `<a class="social-link" href="${p.url}" target="_blank" rel="noopener me" aria-label="Strange Machine Labs on ${p.label}" title="${p.label}">${p.icon}</a>`
+    ).join('');
+    // Tells search engines these profiles belong to the site.
+    if (list.length) {
+      const ld = document.createElement('script');
+      ld.type = 'application/ld+json';
+      ld.textContent = JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'Organization',
+        name: 'Strange Machine Labs',
+        url: 'https://strangemachinelabs.com/',
+        logo: 'https://strangemachinelabs.com/images/icon-512.png',
+        sameAs: list.map(p => p.url),
+      });
+      document.head.appendChild(ld);
+    }
+  }
+
   function renderProfile(profile){
     const col = document.getElementById('profile-col');
     const photo = profile.photoUrl
@@ -684,6 +742,7 @@
 
     renderCard(profile);
     renderFooter(profile);
+    renderSocials(profile);
   }
 
   // Footer carries the same name/email as the contact card. Driving it from
@@ -704,6 +763,7 @@
     if (profile.email) rows.push(`<a class="contact-card-row" href="mailto:${profile.email}">${mailIcon}<span>${profile.email}</span></a>`);
     if (profile.phone) rows.push(`<a class="contact-card-row" href="tel:${profile.phone.replace(/[^+\d]/g, '')}">${phoneIcon}<span>${profile.phone}</span></a>`);
     rows.push(`<a class="contact-card-row" href="https://strangemachinelabs.com" target="_blank" rel="noopener">${globeIcon}<span>strangemachinelabs.com</span></a>`);
+    activeSocials(profile).forEach(p => rows.push(`<a class="contact-card-row" href="${p.url}" target="_blank" rel="noopener">${p.icon}<span>${p.label}</span></a>`));
     document.getElementById('card-contact').innerHTML = rows.join('');
   }
 

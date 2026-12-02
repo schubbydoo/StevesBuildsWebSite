@@ -3,5 +3,30 @@
   "photoUrl": "/admin/uploads/ContactWebsiteImage.jpg",
   "email": "steve@strangemachinelabs.com",
   "phone": "‪(321) 710-4706",
-  "socials": null
+  "socials": {
+    "instagram": {
+      "enabled": true,
+      "url": "https://www.instagram.com/strangemachinelabs/"
+    },
+    "facebook": {
+      "enabled": true,
+      "url": "https://www.facebook.com/strangemachinelabs"
+    },
+    "youtube": {
+      "enabled": false,
+      "url": ""
+    },
+    "tiktok": {
+      "enabled": false,
+      "url": ""
+    },
+    "twitter": {
+      "enabled": false,
+      "url": ""
+    },
+    "linkedin": {
+      "enabled": false,
+      "url": ""
+    }
+  }
 }
